@@ -289,25 +289,29 @@ confirmed."
        compilation-scroll-output 'first-error)
 
 (after-load! compile
-  (setopt compilation-error-regexp-alist
-          '(bash
-            python-tracebacks-and-caml
-            cmake
-            cmake-info
-            clang-include
-            gcc-include
-            rust-panic
-            lua
-            lua-stack
-            gmake
-            gnu
-            perl
-            rust
-            shellcheck
-            guile-file
-            guile-line
-            typescript-tsc-plain
-            typescript-tsc-pretty)))
+  (setq compilation-error-regexp-alist
+        (seq-filter (lambda (lang)
+                      (memq lang
+                            '(bash
+                              python-tracebacks-and-caml
+                              cmake
+                              cmake-info
+                              clang-include
+                              gcc-include
+                              rust-panic
+                              lua
+                              lua-stack
+                              gmake
+                              gnu
+                              perl
+                              rust
+                              shellcheck
+                              guile-file
+                              guile-line
+                              typescript-tsc-plain
+                              typescript-tsc-pretty
+                              nix)))
+                    compilation-error-regexp-alist)))
 
 ;;;; ansi-osc and color
 
