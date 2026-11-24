@@ -626,6 +626,128 @@ Example output: auth-service password validation function"
 	    defun-name
 	    context)))
 
+(defun gptel-list-rewrite--strip-fences (text)
+  "Return the code in TEXT, dropping markdown fences and prose around it.
+If TEXT contains a fenced code block, return the contents of the first
+block; otherwise return TEXT unchanged."
+  (if (and (stringp text)
+           (string-match "```[^\n]*\n\\(\\(?:.\\|\n\\)*?\\)\n?[ \t]*```" text))
+      (match-string 1 text)
+    text))
+
+(defun gptel-list-rewrite--strip-reasoning (text)
+  "Return TEXT with any leading reasoning blocks removed.
+Reasoning is wrapped in <think>...</think> or <reasoning>...</reasoning>
+by some backends; such a prefix is dropped so that only the final
+response remains."
+  (while (string-match "\\`[ \t\r\n]*<\\(think\\|reasoning\\)>" text)
+    (let* ((tag (match-string 1 text))
+           (close (string-search (concat "</" tag ">") text)))
+      (setq text
+            (if close
+                (substring text (+ close (length (concat "</" tag ">"))))
+              ""))))
+  text)
+
+(defun gptel-list-rewrite--request-context ()
+  "Return buffer context for a `gptel-list-rewrite' request.
+Includes the buffer's language, its file name when visiting a file,
+and the lines around point."
+  (string-join
+   (delq nil
+         (list
+          (format "<language>%s</language>"
+                  (string-remove-suffix "-mode" (symbol-name major-mode)))
+          (when-let* ((file (buffer-file-name)))
+            (format "<file_path>%s</file_path>" file))
+          (format "<context>\n%s\n</context>" (gptel-context-at-point))))
+   "\n"))
+
+(defun gptel-list-rewrite--response-text (response)
+  "Return the final text of a gptel RESPONSE, or nil if there is none.
+Reasoning is not returned: gptel passes it as a cons cell of the form
+(reasoning . TEXT) before the final response, and `gptel-list-rewrite'
+skips it."
+  (cond
+   ((stringp response) response)
+   ((null response) nil)
+   (t (format "%s" response))))
+
+(defun gptel-list-rewrite ()
+  "Rewrite the (vibe \"PROMPT\") form at point using gptel.
+Point may be anywhere inside the form, including inside the prompt
+string, or on the form's opening parenthesis.  The form is replaced
+by the final response to PROMPT.  Reasoning text, which gptel passes
+as a separate (REASONING . TEXT) cons cell before the final response,
+is skipped.  The form is replaced by the code in the final response:
+when the response contains a fenced code block only its contents are
+inserted, so fences and any prose around the code are dropped.  The
+request includes the buffer's language, its file name and the lines
+around point so that the code matches the surrounding context."
+  (interactive)
+  (let (beg end prompt)
+    (save-excursion
+      ;; If point is inside a string (such as the prompt), move to the
+      ;; opening quote first, so that `backward-up-list' can locate the
+      ;; enclosing (vibe ...) form instead of failing inside the string.
+      (let ((ppss (syntax-ppss)))
+        (when (nth 3 ppss)
+          (goto-char (nth 8 ppss))))
+      (unless (looking-at-p "(vibe\\_>")
+        (condition-case nil
+            (backward-up-list)
+          (scan-error
+           (user-error "Point is not inside a (vibe \"PROMPT\") form")))
+        (unless (looking-at-p "(vibe\\_>")
+          (user-error "Point is not inside a (vibe \"PROMPT\") form")))
+      (setq beg (point))
+      (let ((form (read (current-buffer))))
+        (setq end (point))
+        (unless (and (listp form)
+                     (eq (car form) 'vibe)
+                     (stringp (car-safe (cdr form))))
+          (user-error "Not a valid (vibe \"PROMPT\") form"))
+        (setq prompt (cadr form))))
+    (let ((buffer (current-buffer))
+          (start (copy-marker beg))
+          (finish (copy-marker end t)))
+      (gptel-request
+          (format "<input>
+<instruction>Replace the (vibe ...) form with the result.  Return only the code, without markdown fences or explanation.</instruction>
+%s
+<request>
+%s
+</request>
+</input>"
+                  (gptel-list-rewrite--request-context)
+                  prompt)
+        :buffer buffer
+        :stream nil
+        :callback
+        (lambda (response info)
+          (unless (consp response)
+            ;; gptel passes reasoning as a (reasoning . TEXT) cons
+            ;; cell before the final response; skip it and wait for
+            ;; the final text.
+            (unwind-protect
+                (let ((text (gptel-list-rewrite--response-text response)))
+                  (if (or (not (stringp response))
+                          (string-empty-p text))
+                      (message "gptel-list-rewrite: %s"
+                               (or (plist-get info :error) "no response"))
+                    (when (buffer-live-p buffer)
+                      (with-current-buffer buffer
+                        (when (and (marker-position start)
+                                   (marker-position finish))
+                          (goto-char start)
+                          (delete-region start finish)
+                          (insert (gptel-list-rewrite--strip-fences
+                                   (gptel-list-rewrite--strip-reasoning
+                                    text))))))))
+                (set-marker start nil)
+                (set-marker finish nil))))))))
+
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Helper for async HTTP requests
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
