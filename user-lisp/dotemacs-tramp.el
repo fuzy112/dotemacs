@@ -40,15 +40,5 @@
       (mkdir tramp-compat-temporary-file-directory t))
     (chmod tramp-compat-temporary-file-directory #o700)))
 
-(after-load! tramp
-  (connection-local-set-profile-variables
-   'remote-direct-async-process
-   '((tramp-direct-async-process . t)))
-
-  (dolist (protocol '("ssh" "sshx" "scp" "scpx"))
-    (connection-local-set-profiles
-     `(:application tramp :protocol ,protocol)
-     'remote-direct-async-process)))
-
 (provide 'dotemacs-tramp)
 ;;; dotemacs-tramp.el ends here
