@@ -1,5 +1,5 @@
 ((gptel-menu)
  (magit-diff:magit-revision-mode "--show-signature" "--stat" "--no-ext-diff")
- (magit-fetch "--prune" "--tags")
+ (magit-fetch)
  (magit-pull "--autostash")
  (magit-rebase "--autostash"))
