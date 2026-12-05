@@ -143,8 +143,19 @@
   ;; custom-hook-convert-widget)’: (non-empty-second-line
   ;; overlong-summary-line)"
   (setq! git-commit-style-convention-checks '(non-empty-second-line overlong-summary-line))
+  (add-to-list 'git-commit-trailers "Change") ; Josh-compatible change id
+  (add-to-list 'git-commit-trailers "Change-Id") ; gerrit-style change id
+  (add-to-list 'git-commit-trailers "Change-Series")
   (add-hook 'git-commit-post-finish-hook #'log-edit-hide-buf)
   (add-hook 'git-commit-setup-hook #'+git-commit--log-edit-h 90))
+
+(defun git-commit-change (change-id)
+  (interactive (list (read-string "Change: ")))
+  (git-commit--insert-trailer "Change" change-id))
+
+(defun git-commit-change-series (change-series)
+  (interactive (list (read-string "Change-Series: ")))
+  (git-commit--insert-trailer "Change-Series" change-series))
 
 ;;;; Add-Log
 
