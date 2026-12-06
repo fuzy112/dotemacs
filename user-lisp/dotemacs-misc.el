@@ -91,19 +91,6 @@ of `eat-shell'."
 
 (defvar eat-terminal)
 
-(defvar eat-term-terminfo-directory)
-(defvar eat-term-shell-integration-directory)
-(defun +eat-install-helpers ()
-  (interactive)
-  (unless (file-remote-p default-directory)
-    (user-error "Not in a remote directory"))
-  (copy-directory eat-term-terminfo-directory
-                  (concat (file-remote-p default-directory) "~/.terminfo")
-                  nil t t)
-  (copy-directory eat-term-shell-integration-directory
-                  (concat (file-remote-p default-directory) "~/.cache/eat-shell-integration")
-                  nil t t))
-
 (declare-function cape-interactive "ext:cape")
 (defvar cape--history-properties)
 (defvar eat--line-input-ring)
