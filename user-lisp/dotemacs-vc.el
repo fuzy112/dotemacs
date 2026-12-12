@@ -136,6 +136,13 @@
         (run-hooks 'log-edit-hook)
         (save-buffer)))))
 
+;;;; majutsu
+
+(after-load! majutsu
+  (majutsu-forge-mode))
+
+;;;; git-commit
+
 (after-load! git-commit
   ;; (setq git-commit-major-mode #'log-edit-mode)
   ;; TODO: figure out why setopt says "Value does not match
