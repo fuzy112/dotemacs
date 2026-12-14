@@ -139,6 +139,9 @@
 
 ;;;; majutsu
 
+(after-load! majutsu-jjdescription
+  (add-hook 'majutsu-jjdescription-setup-hook 'git-commit-setup-changelog-support))
+
 (after-load! majutsu
   (majutsu-forge-mode))
 
