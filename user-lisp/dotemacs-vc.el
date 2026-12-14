@@ -64,7 +64,8 @@
 
 (define-advice vc-git-find-ignore-file (:around (orig file) use-private-ignore-file)
   (if vc-git-use-private-ignore-file
-      (expand-file-name ".git/info/exclude" (vc-git-root file))
+      (let ((default-directory (vc-git-root file)))
+        (vc-git--git-path "info/exclude"))
     (funcall orig file)))
 
 ;; The original implementation deduces the base dir from the ignore file,
@@ -72,10 +73,10 @@
 (define-advice vc--ignore-base-dir (:around (old-fn) git)
   (pcase (vc-responsible-backend default-directory)
     ('Git (if (string-suffix-p
-               "/.git/info/exclude"
+               "/.gitignore"
                (vc-call-backend 'Git 'find-ignore-file default-directory))
-              (vc-root-dir 'Git)
-            (funcall old-fn)))
+              (funcall old-fn)
+            (vc-root-dir 'Git)))
     (_ (funcall old-fn))))
 
 ;;;; magit
