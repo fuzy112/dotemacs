@@ -275,6 +275,8 @@
   "L"   #'find-library
   "k"   #'smart-kill-buffer
   "g"   #'magit-status-here
+  "j"   #'majutsu-log
+  "M-j" #'majutsu-dispatch
   "M-g" #'magit-dispatch
   "M-:" #'consult-complex-command	; orig. repeat-complex-command
   "C-d" #'consult-dir)
