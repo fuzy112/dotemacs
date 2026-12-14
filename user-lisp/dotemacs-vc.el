@@ -139,6 +139,8 @@
 
 ;;;; majutsu
 
+(setq! majutsu-display-buffer-function #'majutsu-display-buffer-same-window-except-diff-v1)
+
 (after-load! majutsu-jjdescription
   (add-hook 'majutsu-jjdescription-setup-hook 'git-commit-setup-changelog-support))
 
