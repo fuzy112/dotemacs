@@ -211,6 +211,7 @@ expanded path."
 	  (rename-file old-path (directory-file-name new-path)))
 	 (t
 	  (make-directory (file-name-directory new-path) t)
+	  (make-directory (dotemacs-state-file "removed/") t)
 	  (with-temp-file new-path
 	    (insert-file-contents old-path))
 	  (rename-file old-path
