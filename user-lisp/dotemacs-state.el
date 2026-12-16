@@ -178,7 +178,11 @@
      :mode #o600)
     (elfeed-db-directory
      :new "elfeed"
-     :old (locate-user-emacs-file "elfeed" "~/.elfeed")))
+     :old (locate-user-emacs-file "elfeed" "~/.elfeed"))
+    (agent-shell--saved-sessions-file
+     :new "agent-shell/sessions.eld"
+     :old (locate-user-emacs-file "agent-shell/sessions.eld")
+     :mode #o600))
   "Alist of Emacs state files to relocate into `dotemacs-state-directory'.
 
 Each entry is (VARIABLE . PLIST), where PLIST may contain:
