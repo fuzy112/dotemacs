@@ -48,17 +48,6 @@
 (add-to-list 'ws-butler-global-exempt-modes 'diff-mode)
 (ws-butler-global-mode)
 
-;;;; whitespace
-
-(defun turn-on-whitespace-mode-for-prog-mode ()
-  (setq-local whitespace-style '( face trailing empty indentation
-                                  space-before-tab space-after-tab
-                                  missing-newline-at-eof))
-  (whitespace-mode))
-
-(dolist (hook '(prog-mode-hook conf-mode-hook yaml-mode-hook))
-  (add-hook hook #'turn-on-whitespace-mode-for-prog-mode))
-
 ;;;; indent-tabs-mode
 
 ;; Guess whether `indent-tabs-mode' should be enabled by looking at
