@@ -511,7 +511,10 @@ If there is no active minibuffer, signal an error."
 
 (after-load! consult
   (alist-setq! consult-mode-histories
-    eat-mode '(eat--line-input-ring eat--line-input-ring-index))
+    eat-mode `(eat--line-input-ring
+               eat--line-input-ring-index
+               ,(lambda ()
+                  (goto-char (eat-term-end eat-terminal)))))
   (add-hook 'consult-after-jump-hook #'pulse-momentary-highlight-one-line))
 
 (setq! register-preview-delay 0.5)
