@@ -544,7 +544,7 @@ If there is no active minibuffer, signal an error."
 (declare-function consult--fast-abbreviate-file-name "ext:consult")
 (defvar consult-source-file-cache
   `( :name     "FileCache"
-     :narrow   ?c
+     :narrow   ?C
      :hidden   t
      :category file
      :face     consult-file
@@ -648,6 +648,37 @@ The source is hidden by default and can be summoned via its narrow key.")
   "Source for `consult-buffer' for `agent-shell-mode' buffers.
 The source is hidden by default and can be summoned via its narrow key.")
 
+(defvar consult-source-compilation-buffer
+  `( :name "Compilation"
+     :narrow ?c
+     :category buffer
+     :hidden t
+     :face consult-buffer
+     :history buffer-name-history
+     :state ,#'consult--buffer-state
+     :enabled ,(lambda () (featurep 'compile))
+     :items
+     ,(lambda () (consult--buffer-query :sort 'visibility
+                                   :as #'consult--buffer-pair
+                                   :predicate #'compilation-buffer-p))))
+
+(defvar consult-source-project-compilation-buffer
+  `( :name "Compilation"
+     :narrow ?c
+     :category buffer
+     :hidden t
+     :face consult-buffer
+     :history buffer-name-history
+     :state ,#'consult--buffer-state
+     :enabled ,(lambda () (featurep 'compile))
+     :items
+     ,(lambda ()
+        (when-let* ((root (consult--project-root)))
+          (consult--buffer-query :sort 'visibility
+                                 :directory root
+                                 :as #'consult--buffer-pair
+                                 :predicate #'compilation-buffer-p)))))
+
 (after-load! consult
   (setq consult-preview-key "M-.")
   (setq consult-narrow-key "<")
@@ -657,8 +688,10 @@ The source is hidden by default and can be summoned via its narrow key.")
   (add-to-list 'consult-buffer-sources 'consult-source-xwidget-webkit-buffer t)
   (add-to-list 'consult-buffer-sources 'consult-source-view t)
   (add-to-list 'consult-buffer-sources 'consult-source-agent-shell t)
+  (add-to-list 'consult-buffer-sources 'consult-source-compilation-buffer t)
 
   (add-to-list 'consult-project-buffer-sources 'consult-source-project-agent-shell t)
+  (add-to-list 'consult-project-buffer-sources 'consult-source-project-compilation-buffer t)
 
 
   ;; consult-customize is a macro and is not autoloaded
